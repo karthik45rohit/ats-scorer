@@ -1,0 +1,17 @@
+Old Pattern:
+  user@example.com -> user@example.com
+  user.name@domain.co.uk -> user.name@domain.co.uk
+  user+tag@gmail.com -> tag@gmail.com
+  john-doe@company.net -> john-doe@company.net
+  email: karthik_h@srmuniv.edu.in -> karthik_h@srmuniv.edu.in
+  Email - test@example.com -> test@example.com
+  Email :meghad1705@gmil,com -> None
+
+New Pattern:
+  user@example.com -> user@example.com
+  user.name@domain.co.uk -> user.name@domain.co.uk
+  user+tag@gmail.com -> user+tag@gmail.com
+  john-doe@company.net -> john-doe@company.net
+  email: karthik_h@srmuniv.edu.in -> karthik_h@srmuniv.edu.in
+  Email - test@example.com -> test@example.com
+  Email :meghad1705@gmil,com -> meghad1705@gmil,com

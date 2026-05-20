@@ -1,0 +1,8 @@
+flask
+spacy
+scikit-learn
+pdfminer.six
+docx2txt
+python-docx
+beautifulsoup4
+requests

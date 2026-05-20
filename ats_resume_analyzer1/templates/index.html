@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATS Resume Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>ATS Resume Analyzer</h1>
+            <p>Optimize your resume for applicant tracking systems.</p>
+        </header>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="flash-container">
+            {% for message in messages %}
+              <div class="flash-msg">{{ message }}</div>
+            {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <div class="card form-card">
+            <form method="POST" enctype="multipart/form-data" id="analysis-form">
+                
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label style="margin-bottom: 0.5rem; display: block;">Match Mode</label>
+                    <div style="display: flex; gap: 1.5rem;">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: normal; cursor: pointer;">
+                            <input type="radio" name="match_mode" value="domain" id="mode_domain" checked onchange="toggleMatchMode()"> Target Domain
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: normal; cursor: pointer;">
+                            <input type="radio" name="match_mode" value="description" id="mode_desc" onchange="toggleMatchMode()"> Job Description
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Upload Resume (PDF, DOCX)</label>
+                    <div class="file-upload-wrapper">
+                        <input type="file" name="resume" accept=".pdf,.docx" required>
+                    </div>
+                </div>
+
+                <div class="form-group" id="domain_group">
+                    <label>Target Job Domain</label>
+                    <select name="job_domain" style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; font-size: 1rem; background-color: white;">
+                        <option value="General Software Engineering">General Software Engineering (Default)</option>
+                        <option value="Python Full Stack">Python Full Stack Developer</option>
+                        <option value="Frontend Developer">Frontend Developer (React/Vue/Angular)</option>
+                        <option value="Backend Developer">Backend Developer (Python/Java/Node/Go)</option>
+                        <option value="Data Scientist / ML Engineer">Data Scientist / ML Engineer</option>
+                        <option value="DevOps / Cloud Engineer">DevOps / Cloud Engineer</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="desc_group" style="display: none;">
+                    <label>Job Description</label>
+                    <textarea name="job_desc" id="job_desc_input" placeholder="Paste the job description here..."></textarea>
+                </div>
+
+                <script>
+                    function toggleMatchMode() {
+                        const isDomain = document.getElementById('mode_domain').checked;
+                        const domainGroup = document.getElementById('domain_group');
+                        const descGroup = document.getElementById('desc_group');
+                        const descInput = document.getElementById('job_desc_input');
+                        
+                        if (isDomain) {
+                            domainGroup.style.display = 'block';
+                            descGroup.style.display = 'none';
+                            descInput.removeAttribute('required');
+                        } else {
+                            domainGroup.style.display = 'none';
+                            descGroup.style.display = 'block';
+                            descInput.setAttribute('required', 'required');
+                        }
+                    }
+                    
+                    // Run once on load to ensure correct state if browser cached the form
+                    document.addEventListener('DOMContentLoaded', toggleMatchMode);
+                </script>
+
+                <button type="submit" class="btn-primary">Analyze Resume</button>
+            </form>
+        </div>
+
+        {% if result %}
+        <div class="card results-card">
+            <h2>Analysis Results</h2>
+            
+            <div class="score-container">
+                <div class="score-ring {% if result.score >= 80 %}score-high{% elif result.score >= 50 %}score-med{% else %}score-low{% endif %}">
+                    <div class="score-text">{{ result.score }}%</div>
+                </div>
+                <p>Match Score</p>
+            </div>
+            
+            {% if result.detected_job_domain and result.detected_job_domain != 'General Software Engineering' %}
+            <div style="text-align: center; margin-top: -1.5rem; margin-bottom: 2rem;">
+                <p style="color: var(--text-secondary); font-size: 1.1rem;">
+                    Target Role: <strong style="color: var(--primary);">{{ result.detected_job_domain }}</strong>
+                </p>
+            </div>
+            {% endif %}
+            
+            <div class="links-section">
+                <h3>🔗 Extracted Contact & Links</h3>
+                <div class="links-grid">
+                    <div class="link-item">
+                        <strong>Email:</strong> 
+                        {% if result.links.email %}
+                            <a href="mailto:{{ result.links.email }}">{{ result.links.email }}</a>
+                        {% else %}
+                            <span class="missing-text">Not found</span>
+                        {% endif %}
+                    </div>
+                    <div class="link-item">
+                        <strong>GitHub:</strong> 
+                        {% if result.links.github %}
+                            <a href="{{ result.links.github if result.links.github.startswith('http') else 'https://' + result.links.github }}" target="_blank">{{ result.links.github }}</a>
+                        {% else %}
+                            <span class="missing-text">Not found</span>
+                        {% endif %}
+                    </div>
+                    <div class="link-item">
+                        <strong>LeetCode:</strong> 
+                        {% if result.links.leetcode %}
+                            <a href="{{ result.links.leetcode if result.links.leetcode.startswith('http') else 'https://' + result.links.leetcode }}" target="_blank">{{ result.links.leetcode }}</a>
+                        {% else %}
+                            <span class="missing-text">Not found</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {% if result.github_analysis and (result.github_analysis.domain or result.github_analysis.top_language) %}
+            <div class="domain-section" style="border-color: #e1e4e8; background-color: #f6f8fa;">
+                <h3 style="color: #24292e;">💻 GitHub Profile Match</h3>
+                <p style="color: #586069;">Based on our analysis of the GitHub profile, this candidate shows strong experience in:</p>
+                <div class="domain-badge-container" style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                    {% if result.github_analysis.domain %}
+                        <div class="domain-badge" style="background: linear-gradient(135deg, #24292e, #586069);">{{ result.github_analysis.domain }}</div>
+                    {% endif %}
+                    {% if result.github_analysis.top_language %}
+                        <div class="domain-badge language-badge" style="background: linear-gradient(135deg, #0366d6, #2188ff);">Top Language: {{ result.github_analysis.top_language }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if result.leetcode_analysis and (result.leetcode_analysis.domain or result.leetcode_analysis.top_language or result.leetcode_analysis.top_tags) %}
+            <div class="domain-section" style="border-color: #ffa116; background-color: #fff8eb;">
+                <h3 style="color: #e58b0b;">🧑‍💻 LeetCode Profile Match</h3>
+                <p style="color: #b76f08;">Based on our analysis of the LeetCode profile, this candidate shows strong experience in:</p>
+                <div class="domain-badge-container" style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                    {% if result.leetcode_analysis.domain %}
+                        <div class="domain-badge" style="background: linear-gradient(135deg, #ffa116, #ffbd59);">{{ result.leetcode_analysis.domain }}</div>
+                    {% endif %}
+                    {% if result.leetcode_analysis.top_language %}
+                        <div class="domain-badge language-badge" style="background: linear-gradient(135deg, #e58b0b, #ffa116);">Top Language: {{ result.leetcode_analysis.top_language }}</div>
+                    {% endif %}
+                    {% if result.leetcode_analysis.top_tags %}
+                        {% for tag in result.leetcode_analysis.top_tags %}
+                            <div class="domain-badge tag-badge" style="background: linear-gradient(135deg, #00b8a3, #22c7b5);">{{ tag }}</div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if result.grammar_errors is defined and result.grammar_errors > 0 %}
+            <div class="domain-section" style="border-color: #e55353; background-color: #fdf2f2; margin-top: 1rem; border-width: 1px; border-style: solid; padding: 1.5rem; border-radius: 8px;">
+                <h3 style="color: #c92a2a; margin-top: 0; margin-bottom: 0.5rem; font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem;">✍️ Spelling & Grammar Issues</h3>
+                <p style="color: #5f2020; margin: 0; font-size: 0.95rem;">We found <strong>{{ result.grammar_errors }}</strong> potential spelling or grammar issues in your resume, which may impact your ATS score.</p>
+                <div style="margin-top: 0.75rem;">
+                    <span style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 12px; background-color: #fee2e2; color: #dc2626; font-weight: 600; font-size: 0.85rem;">
+                        Impact: -{% if (result.grammar_errors * 1.5) <= 15 %}{{ result.grammar_errors * 1.5 }}{% else %}15.0{% endif %} points
+                    </span>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if result.github_projects %}
+            <div class="projects-section">
+                <h3>💻 GitHub Projects</h3>
+                <div class="projects-grid">
+                    {% for proj in result.github_projects %}
+                        <div class="project-card">
+                            <h4 style="display: flex; justify-content: space-between; align-items: center;">
+                                <span>{{ proj.name }}</span>
+                                {% if proj.stars > 0 %}
+                                <span style="font-size: 0.85rem; color: #586069; font-weight: normal; display: flex; align-items: center; gap: 0.25rem;">
+                                    ⭐ {{ proj.stars }}
+                                </span>
+                                {% endif %}
+                            </h4>
+                            <p>{{ proj.description }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if result.suggestions %}
+            <div class="suggestions-section">
+                <h3>💡 Suggestions for Improvement</h3>
+                <ul>
+                    {% for suggestion in result.suggestions %}
+                        <li>{{ suggestion }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+        </div>
+        {% endif %}
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,17 @@
+Testing 17 files for email extraction...
+File: AI-Powered Music Composer.docx | Email extracted: skanand86@gmail.com
+File: ATS_Data_Analytics_Resume.pdf | Email extracted: karthikgowda@email.com
+File: cervical_cancer_paper_perfect_format.docx | Email extracted: skanand86@gmail.com
+File: Cervical_Cell_AI_Full_Paper.docx | Email extracted: None
+File: cirvical cancer paper.docx | Email extracted: skanand86@gmail.com
+File: conference-template-a4.docx | Email extracted: None
+File: gowda resume.docx | Email extracted: hlkarthikgowda2005@gmail.com
+File: karthik_gowda_python_developer_resume.docx | Email extracted: karthikgowda@email.com
+File: karthik_gowda_python_developer_resume_updated.docx | Email extracted: karthikgowda@email.com
+File: megha_resume_2_1[1].docx | Email extracted: None
+File: paper.docx | Email extracted: None
+File: python-developer2 - Template 18.pdf | Email extracted: rst.last@gmail.com
+File: resume ganesh.docx | Email extracted: K.Ganeshshetty86@gmail.com
+File: resume-for-freshers-1.pdf | Email extracted: shubham@gmail.com
+File: Resume_Analysis_Using_NLP_and_ATS_Algorithm.pdf | Email extracted: yadav@aissmsioit.org
+File: sample_high_score_resume.docx | Email extracted: alex.johnson@email.com
